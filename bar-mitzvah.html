@@ -97,7 +97,7 @@
   .rows{display:grid;gap:12px}
   .row{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--line);border-radius:18px;padding:16px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
   .row:has(input:checked){border-color:var(--gold);background:#fffaf0}
-  .row input[type=radio]{width:26px;height:26px;flex:none;margin-top:3px;accent-color:var(--gold-dark);cursor:pointer}
+  .row input[type=radio],.row input[type=checkbox]{width:26px;height:26px;flex:none;margin-top:3px;accent-color:var(--gold-dark);cursor:pointer}
   .row .grow{flex:1;min-width:0}
   .row .title{font-weight:800;font-size:18px;line-height:1.35}
   .row .desc{color:var(--muted);font-size:15.5px;margin-top:2px}
@@ -167,7 +167,7 @@
           <p>השמחה הכי גדולה שלי היא לשמח אנשים, ולהיות איתם ברגעים היקרים ביותר שלהם — באווירה חברית ומשמחת. אני אוהב לקחת חלק בשמחה שלכם ולתפוס את הרגעים הייחודיים והמרגשים של חתן בר המצווה והמשפחה כולה.</p>
           <p class="signature">— שלומי</p>
         </div>
-        <p class="calc-note">כאן בונים יחד את הצעת המחיר לבר המצווה — בוחרים אלבום, והסיכום מתעדכן מיד.</p>
+        <p class="calc-note">כאן בונים יחד את הצעת המחיר לבר המצווה — בוחרים אלבום ותוספות, והסיכום מתעדכן מיד.</p>
         <div class="hero-links">
           <a class="pill pill-primary" href="https://183.pixieset.com/folder/yQ2bjH6o7l4X/" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.6" fill="currentColor" stroke="none"/><path d="m5 18 4.5-4.5 3 3L16 13l3 3.5"/></svg>
@@ -254,8 +254,21 @@
     <div class="rows" id="albums"></div>
   </section>
 
+  <section class="card" aria-labelledby="h-magnets">
+    <h2 id="h-magnets"><span class="num">4</span> הדפסת מגנטים</h2>
+    <p class="hint">תוספת לבחירתכם — האורחים יוצאים מהאירוע עם מגנט ביד.</p>
+    <div class="rows">
+      <label class="row">
+        <input type="checkbox" id="magnets" aria-label="הדפסת מגנטים באירוע">
+        <span class="grow"><span class="title">הדפסת מגנטים באירוע</span>
+        <span class="desc" style="display:block">איש צוות נוסף יושב באירוע עם מחשב ומדפסת, ומדפיס על מגנטים את התמונות ששלומי מצלם — ללא הגבלה על כמות המגנטים. כולל גם שני בלוקים של הגדלת מגנטים.</span></span>
+        <span class="price">1,000 ₪</span>
+      </label>
+    </div>
+  </section>
+
   <section class="card" aria-labelledby="h-summary">
-    <h2 id="h-summary"><span class="num">4</span> סיכום ההצעה</h2>
+    <h2 id="h-summary"><span class="num">5</span> סיכום ההצעה</h2>
     <p class="hint">מתעדכן חי לפי הבחירה שלכם.</p>
     <div class="summary-lines" id="summary-lines"></div>
     <div class="total-box">
@@ -267,7 +280,7 @@
   </section>
 
   <section class="card" aria-labelledby="h-terms">
-    <h2 id="h-terms"><span class="num">5</span> תנאים</h2>
+    <h2 id="h-terms"><span class="num">6</span> תנאים</h2>
     <p class="hint">כדאי לקרוא לפני האישור — בלי אותיות קטנות.</p>
     <ul class="terms">
       <li>כל המחירים בהצעה כוללים מע״מ.</li>
@@ -337,11 +350,14 @@
       short:"אלבום מעוצב 21×56 ס״מ, 30 דפים (כ־180 תמונות), כריכת עור וגרפיקאית" }
   ];
   var selected = "none";
+  var MAGNET_PRICE = 1000;
+  var MAGNET_SHORT = "הדפסת מגנטים באירוע ללא הגבלת כמות, כולל שני בלוקים של הגדלת מגנטים";
+  var magnets = false;
 
   function fmt(n){ return n.toLocaleString("he-IL") + " ₪"; }
   function $(id){ return document.getElementById(id); }
   function album(){ return ALBUMS.filter(function(a){ return a.id === selected; })[0]; }
-  function total(){ return BASE + album().price; }
+  function total(){ return BASE + album().price + (magnets ? MAGNET_PRICE : 0); }
 
   var box = $("albums");
   ALBUMS.forEach(function(a){
@@ -359,6 +375,11 @@
     });
   });
 
+  $("magnets").addEventListener("change", function(ev){
+    magnets = ev.target.checked;
+    render();
+  });
+
   function render(){
     var a = album();
     var sl = $("summary-lines");
@@ -372,6 +393,7 @@
     }
     line("צילום בר מצווה 17:00–סוף הערב, עריכת כל התמונות ושליחה באיכות גבוהה", BASE);
     if (a.price > 0) line(a.short, a.price);
+    if (magnets) line(MAGNET_SHORT, MAGNET_PRICE);
     $("grand-total").textContent = fmt(total());
     $("sticky-total").textContent = fmt(total());
   }
@@ -395,6 +417,7 @@
     out.push("החבילה שבחרתי:");
     out.push("• צילום בר מצווה מ־17:00 עד סוף הערב, עריכת כל התמונות ושליחה באיכות גבוהה — " + fmt(BASE));
     out.push("• אלבום: " + a.short + (a.price ? " — " + fmt(a.price) : ""));
+    out.push("• מגנטים: " + (magnets ? MAGNET_SHORT + " — " + fmt(MAGNET_PRICE) : "ללא"));
     out.push("");
     out.push("סה״כ: " + fmt(total()) + " (כל המחירים כוללים מע״מ)");
     out.push("ידוע לי שלאירועים בצפון הארץ יש תוספת נסיעות, והמחיר ייקבע בתיאום איתך.");
@@ -453,6 +476,7 @@
     rows.push({t:"", s:16});
     rows.push({t:"• צילום בר מצווה 17:00–סוף הערב, עריכת כל התמונות — " + fmt(BASE), s:32});
     rows.push({t:"• אלבום: " + a.short + (a.price ? " — " + fmt(a.price) : ""), s:32});
+    rows.push({t:"• מגנטים: " + (magnets ? MAGNET_SHORT + " — " + fmt(MAGNET_PRICE) : "ללא"), s:32});
     rows.push({t:"", s:16});
     rows.push({t:"סה״כ לתשלום: " + fmt(total()), s:46, b:true, c:"#96690f"});
     rows.push({t:"כל המחירים כוללים מע״מ", s:30, b:true, c:"#96690f"});
